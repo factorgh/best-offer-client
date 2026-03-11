@@ -22,6 +22,7 @@ import {
   Heart,
 } from "lucide-react";
 import Link from "next/link";
+import Navigation from "@/components/Navigation";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface Vehicle {
@@ -960,6 +961,7 @@ export default function VehiclesPage() {
 
   return (
     <>
+      <Navigation />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
         .font-display { font-family: 'Barlow Condensed', sans-serif; }
