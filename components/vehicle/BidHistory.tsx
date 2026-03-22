@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Clock, User, TrendingUp, Shield, AlertCircle } from "lucide-react";
-import { Bid, User as UserType } from "@/types/vehicle";
+import { Bid, User as UserType } from "@/types/user";
 
 interface BidHistoryProps {
   bids: Bid[];

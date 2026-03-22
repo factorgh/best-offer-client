@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Clock, TrendingUp, Users, MapPin, Heart, Gavel, DollarSign, Timer } from 'lucide-react'
-import { Vehicle, User } from '@/types/vehicle'
+import { Vehicle } from '@/types/vehicle'
+import { User } from '@/types/user'
 import { formatCurrency, formatDateTime, getTimeRemaining } from '@/lib/utils'
 
 interface AuctionBiddingProps {
@@ -20,24 +21,24 @@ export default function AuctionBidding({
   onWatchlistToggle 
 }: AuctionBiddingProps) {
   const [timeRemaining, setTimeRemaining] = useState(() => 
-    getTimeRemaining(vehicle.auction.endDate)
+    getTimeRemaining(vehicle.auction?.endTime || '')
   )
   const [bidAmount, setBidAmount] = useState('')
   const [isWatchlisted, setIsWatchlisted] = useState(
-    user.watchlist.includes(vehicle.id)
+    user.watchlist?.includes(vehicle.id) || false
   )
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeRemaining(getTimeRemaining(vehicle.auction.endDate))
+      setTimeRemaining(getTimeRemaining(vehicle.auction?.endTime || ''))
     }, 1000)
 
     return () => clearInterval(timer)
-  }, [vehicle.auction.endDate])
+  }, [vehicle.auction?.endTime])
 
   const handlePlaceBid = () => {
     const amount = parseFloat(bidAmount)
-    if (amount >= vehicle.auction.minimumBid) {
+    if (amount >= (vehicle.auction?.minimumBid || 0)) {
       onPlaceBid(amount)
       setBidAmount('')
     }
@@ -48,7 +49,9 @@ export default function AuctionBidding({
     onWatchlistToggle()
   }
 
-  const nextMinimumBid = vehicle.auction.currentBid + 25
+  const currentBid = vehicle.auction?.currentBid || 0;
+  const nextMinimumBid = currentBid + 25;
+  const location = vehicle.locationDetail;
 
   return (
     <motion.div
@@ -70,15 +73,15 @@ export default function AuctionBidding({
           <div className="flex items-center gap-2">
             <Gavel className="w-6 h-6 text-blue-600" />
             <h2 className="text-xl font-bold text-gray-900">
-              {vehicle.auction.type} Auction
+              Online Auction
             </h2>
           </div>
           <div className={`px-3 py-1 rounded-full text-sm font-medium ${
-            vehicle.auction.isActive 
+            vehicle.auction?.status === 'Active' 
               ? 'bg-green-100 text-green-800' 
               : 'bg-gray-100 text-gray-800'
           }`}>
-            {vehicle.auction.isActive ? 'Active' : 'Ended'}
+            {vehicle.auction?.status || 'Ended'}
           </div>
         </div>
 
@@ -113,14 +116,14 @@ export default function AuctionBidding({
           <div className="flex items-center gap-2">
             <Timer className="w-4 h-4 text-gray-400" />
             <span className="text-gray-600">Start:</span>
-            <span className="font-medium">{formatDateTime(vehicle.auction.startDate)}</span>
+            <span className="font-medium">{formatDateTime(vehicle.auction?.startTime || '')}</span>
           </div>
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-gray-400" />
             <span className="text-gray-600">End:</span>
-            <span className="font-medium">{formatDateTime(vehicle.auction.endDate)}</span>
+            <span className="font-medium">{formatDateTime(vehicle.auction?.endTime || '')}</span>
           </div>
-          {vehicle.auction.laneNumber && (
+          {vehicle.auction?.laneNumber && (
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-gray-400" />
               <span className="text-gray-600">Lane/Run:</span>
@@ -142,7 +145,7 @@ export default function AuctionBidding({
                 <TrendingUp className="w-4 h-4 text-green-600" />
               </div>
               <div className="text-3xl font-bold text-green-700">
-                {formatCurrency(vehicle.auction.currentBid)}
+                {formatCurrency(currentBid)}
               </div>
             </div>
 
@@ -152,14 +155,14 @@ export default function AuctionBidding({
                 <DollarSign className="w-4 h-4 text-blue-600" />
               </div>
               <div className="text-xl font-semibold text-blue-700">
-                {formatCurrency(vehicle.auction.minimumBid)}
+                {formatCurrency(vehicle.auction?.minimumBid || 0)}
               </div>
               <div className="text-xs text-blue-600 mt-1">
                 Next minimum: {formatCurrency(nextMinimumBid)}
               </div>
             </div>
 
-            {vehicle.auction.hasReserve && (
+            {vehicle.auction?.hasReserve && (
               <div className="bg-yellow-50 rounded-lg p-4">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
@@ -173,7 +176,7 @@ export default function AuctionBidding({
 
           {/* Bidding Actions */}
           <div className="space-y-4">
-            {vehicle.auction.isActive && !timeRemaining.isExpired && (
+            {vehicle.auction?.status === 'Active' && !timeRemaining.isExpired && (
               <div className="space-y-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -199,14 +202,14 @@ export default function AuctionBidding({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={handlePlaceBid}
-                  disabled={!user.isAuthenticated || parseFloat(bidAmount) < nextMinimumBid}
+                  disabled={parseFloat(bidAmount) < nextMinimumBid}
                   className={`w-full py-3 px-4 rounded-lg font-semibold transition-all ${
-                    user.isAuthenticated && parseFloat(bidAmount) >= nextMinimumBid
+                    parseFloat(bidAmount) >= nextMinimumBid
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  {user.isAuthenticated ? 'Place Bid' : 'Login to Bid'}
+                  Place Bid
                 </motion.button>
               </div>
             )}
@@ -236,25 +239,29 @@ export default function AuctionBidding({
           <MapPin className="w-5 h-5 text-gray-600" />
           <h3 className="text-lg font-semibold text-gray-900">Location</h3>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <div className="font-medium text-gray-900">{vehicle.location.branchName}</div>
-            <div className="text-sm text-gray-600">{vehicle.location.address}</div>
+        {location ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <div className="font-medium text-gray-900">{location.branchName}</div>
+                <div className="text-sm text-gray-600">{location.address}</div>
+                <div className="text-sm text-gray-600">
+                {location.city}, {location.state} {location.zipCode}
+                </div>
+            </div>
             <div className="text-sm text-gray-600">
-              {vehicle.location.city}, {vehicle.location.state} {vehicle.location.zipCode}
+                <div>Phone: {location.phone}</div>
+                <div>Email: {location.email}</div>
+                <div className="mt-2">
+                <span className="font-medium">Yard Hours:</span>
+                <div>Mon-Fri: {location.yardHours.monday}</div>
+                <div>Saturday: {location.yardHours.saturday}</div>
+                <div>Sunday: {location.yardHours.sunday}</div>
+                </div>
             </div>
-          </div>
-          <div className="text-sm text-gray-600">
-            <div>Phone: {vehicle.location.phone}</div>
-            <div>Email: {vehicle.location.email}</div>
-            <div className="mt-2">
-              <span className="font-medium">Yard Hours:</span>
-              <div>Mon-Fri: {vehicle.location.yardHours.monday}</div>
-              <div>Saturday: {vehicle.location.yardHours.saturday}</div>
-              <div>Sunday: {vehicle.location.yardHours.sunday}</div>
             </div>
-          </div>
-        </div>
+        ) : (
+            <p className="text-sm text-gray-500">Location details not available.</p>
+        )}
       </motion.div>
     </motion.div>
   )

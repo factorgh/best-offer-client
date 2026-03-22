@@ -6,13 +6,13 @@ import {
   DollarSign,
   Calculator,
   Clock,
-  AlertCircle,
   Info,
   TrendingUp,
   CreditCard,
   FileText,
 } from "lucide-react";
-import { VehicleFees } from "@/types/vehicle";
+import { FeeStructure as VehicleFees } from "@/types/vehicle";
+import { formatCurrency } from "@/lib/utils";
 
 interface FeesCostTransparencyProps {
   fees: VehicleFees;
@@ -29,7 +29,7 @@ const FeesCostTransparency: React.FC<FeesCostTransparencyProps> = ({
   const [bidAmount, setBidAmount] = useState(currentBid);
 
   const calculateTotalCost = (bidValue: number) => {
-    const buyerFee = bidValue * (fees.buyerFee / 100);
+    const buyerFee = bidValue * (fees.buyerFeePercentage / 100);
     const internetFee = fees.internetFee || 0;
     const storageFee = fees.storageFee || 0;
     const subtotal = bidValue + buyerFee + internetFee + storageFee;
@@ -38,280 +38,133 @@ const FeesCostTransparency: React.FC<FeesCostTransparencyProps> = ({
   };
 
   const totalCost = calculateTotalCost(bidAmount);
-  const buyerFeeAmount = bidAmount * (fees.buyerFee / 100);
+  const buyerFeeAmount = bidAmount * (fees.buyerFeePercentage / 100);
   const internetFeeAmount = fees.internetFee || 0;
   const storageFeeAmount = fees.storageFee || 0;
-  const subtotal =
-    bidAmount + buyerFeeAmount + internetFeeAmount + storageFeeAmount;
+  const subtotal = bidAmount + buyerFeeAmount + internetFeeAmount + storageFeeAmount;
   const taxAmount = subtotal * (fees.taxRate / 100);
 
   const feeBreakdown = [
     {
-      label: "Winning Bid",
+      label: "Estimated Bid",
       amount: bidAmount,
       color: "text-blue-600",
-      bgColor: "bg-blue-50",
       icon: <DollarSign className="w-4 h-4" />,
     },
     {
-      label: `Buyer Fee (${fees.buyerFee}%)`,
+      label: `Buyer Fee (${fees.buyerFeePercentage}%)`,
       amount: buyerFeeAmount,
       color: "text-purple-600",
-      bgColor: "bg-purple-50",
       icon: <TrendingUp className="w-4 h-4" />,
     },
     {
       label: "Internet Fee",
       amount: internetFeeAmount,
       color: "text-green-600",
-      bgColor: "bg-green-50",
       icon: <CreditCard className="w-4 h-4" />,
     },
     {
       label: "Storage Fee",
       amount: storageFeeAmount,
       color: "text-orange-600",
-      bgColor: "bg-orange-50",
       icon: <Clock className="w-4 h-4" />,
     },
     {
       label: `Tax (${fees.taxRate}%)`,
       amount: taxAmount,
       color: "text-red-600",
-      bgColor: "bg-red-50",
       icon: <FileText className="w-4 h-4" />,
     },
   ];
 
-  const getPaymentDeadlineColor = (deadline: string) => {
-    const deadlineDate = new Date(deadline);
-    const today = new Date();
-    const daysUntilDeadline = Math.ceil(
-      (deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-    );
-
-    if (daysUntilDeadline <= 3) return "text-red-600 bg-red-50 border-red-200";
-    if (daysUntilDeadline <= 7)
-      return "text-amber-600 bg-amber-50 border-amber-200";
-    return "text-green-600 bg-green-50 border-green-200";
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring" as const,
-        stiffness: 100,
-        damping: 10,
-      },
-    },
-  };
-
   return (
-    <div
-      className={`bg-white rounded-lg shadow-sm border border-gray-200 ${className}`}
-    >
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-gray-900">
+    <div className={`bg-white rounded-xl shadow-lg border border-neutral-grey p-8 font-sans ${className}`}>
+        <div className="flex items-center justify-between mb-8">
+          <h3 className="text-xl font-black text-[#333333] uppercase tracking-tighter">
             Fees & Cost Transparency
           </h3>
           <motion.button
             whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             onClick={() => setShowCalculator(!showCalculator)}
-            className="flex items-center space-x-2 px-3 py-1 text-sm bg-blue-100 text-blue-600 rounded-md hover:bg-blue-200 transition-colors"
+            className="flex items-center space-x-2 px-4 py-2 text-[11px] font-black uppercase tracking-widest bg-[#F8F9FA] border border-neutral-grey text-[#333333] rounded transition-all shadow-sm"
           >
-            <Calculator className="w-4 h-4" />
+            <Calculator className="w-4 h-4 text-primary-red" />
             <span>{showCalculator ? "Hide" : "Show"} Calculator</span>
           </motion.button>
         </div>
 
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="space-y-4"
-        >
-          {/* Payment Deadline */}
-          <motion.div
-            variants={itemVariants}
-            className={`p-4 rounded-lg border ${getPaymentDeadlineColor(fees.paymentDeadline)}`}
-          >
-            <div className="flex items-center space-x-3">
-              <div className="p-2 bg-white rounded-lg">
-                <Clock className="w-5 h-5" />
-              </div>
-              <div className="flex-1">
-                <h4 className="font-medium">Payment Deadline</h4>
-                <p className="text-sm mt-1">
-                  Full payment must be received by{" "}
-                  {new Date(fees.paymentDeadline).toLocaleDateString()}
-                </p>
-              </div>
-              <AlertCircle className="w-5 h-5" />
-            </div>
-          </motion.div>
-
-          {/* Fee Breakdown */}
-          <motion.div variants={itemVariants} className="space-y-3">
-            <h4 className="font-medium text-gray-900">Fee Breakdown</h4>
-            {feeBreakdown.map((fee, index) => (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                whileHover={{ scale: 1.02 }}
-                className={`flex items-center justify-between p-3 rounded-lg border ${fee.bgColor} border-opacity-50`}
-              >
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-white rounded-lg">{fee.icon}</div>
-                  <div>
-                    <span className={`font-medium ${fee.color}`}>
-                      {fee.label}
-                    </span>
-                  </div>
-                </div>
-                <span className={`font-bold ${fee.color}`}>
-                  ${fee.amount.toLocaleString()}
-                </span>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* Total Cost */}
-          <motion.div
-            variants={itemVariants}
-            className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="text-lg font-bold text-gray-900">Total Cost</h4>
-                <p className="text-sm text-gray-600">
-                  Including all fees and taxes
-                </p>
-              </div>
-              <div className="text-right">
-                <div className="text-2xl font-bold text-blue-600">
-                  ${totalCost.toLocaleString()}
-                </div>
-                <div className="text-sm text-gray-500">
-                  ${(totalCost - bidAmount).toLocaleString()} in fees
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Cost Calculator */}
-          {showCalculator && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="p-4 bg-gray-50 rounded-lg border border-gray-200"
-            >
-              <h4 className="font-medium text-gray-900 mb-4">
-                Cost Calculator
-              </h4>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Your Bid Amount
-                  </label>
-                  <div className="flex items-center space-x-2">
-                    <div className="relative flex-1">
-                      <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input
-                        type="number"
-                        value={bidAmount}
-                        onChange={(e) => setBidAmount(Number(e.target.value))}
-                        className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                        placeholder="Enter bid amount"
-                      />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Fee Breakdown */}
+            <div className="lg:col-span-2 space-y-3">
+                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Itemized Breakdown</h4>
+                {feeBreakdown.map((fee, index) => (
+                    <div
+                        key={index}
+                        className="flex items-center justify-between p-4 bg-[#F8F9FA] rounded border border-neutral-grey shadow-sm"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-white rounded border border-neutral-grey text-[#333333] shadow-sm">
+                                {fee.icon}
+                            </div>
+                            <span className="text-[11px] font-black text-[#333333] uppercase tracking-wide">
+                                {fee.label}
+                            </span>
+                        </div>
+                        <span className={`text-sm font-black ${fee.color}`}>
+                            {formatCurrency(fee.amount)}
+                        </span>
                     </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-gray-500">Bid Amount:</span>
-                    <span className="ml-2 font-medium">
-                      ${bidAmount.toLocaleString()}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500">Buyer Fee:</span>
-                    <span className="ml-2 font-medium">
-                      ${buyerFeeAmount.toLocaleString()}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500">Internet Fee:</span>
-                    <span className="ml-2 font-medium">
-                      ${internetFeeAmount.toLocaleString()}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500">Storage Fee:</span>
-                    <span className="ml-2 font-medium">
-                      ${storageFeeAmount.toLocaleString()}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500">Tax:</span>
-                    <span className="ml-2 font-medium">
-                      ${taxAmount.toLocaleString()}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500">Total:</span>
-                    <span className="ml-2 font-bold text-blue-600">
-                      ${totalCost.toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Important Information */}
-          <motion.div
-            variants={itemVariants}
-            className="p-4 bg-amber-50 rounded-lg border border-amber-200"
-          >
-            <div className="flex items-start space-x-3">
-              <div className="p-2 bg-amber-100 rounded-lg">
-                <Info className="w-5 h-5 text-amber-600" />
-              </div>
-              <div>
-                <h4 className="font-medium text-amber-900">
-                  Important Information
-                </h4>
-                <ul className="text-sm text-amber-700 mt-2 space-y-1">
-                  <li>• All fees are non-refundable once the auction is won</li>
-                  <li>
-                    • Payment must be received by the deadline to avoid
-                    penalties
-                  </li>
-                  <li>• Additional fees may apply for special services</li>
-                  <li>• Tax rates may vary based on your location</li>
-                </ul>
-              </div>
+                ))}
             </div>
-          </motion.div>
-        </motion.div>
-      </div>
+
+            {/* Total Cost Summary */}
+            <div className="space-y-6">
+                <div className="p-6 bg-gradient-to-br from-primary-red to-[#C8102E] rounded text-white shadow-xl">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] mb-4 opacity-80">Estimated Total Cost</h4>
+                    <div className="text-4xl font-black mb-2">
+                        {formatCurrency(totalCost)}
+                    </div>
+                    <p className="text-[10px] font-bold uppercase opacity-90 leading-relaxed">
+                        Estimated fees: {formatCurrency(totalCost - bidAmount)}
+                    </p>
+                </div>
+
+                <div className="p-6 bg-amber-50 rounded border border-amber-100">
+                    <div className="flex items-center gap-3 mb-3">
+                        <Info className="w-5 h-5 text-amber-600" />
+                        <h4 className="text-[10px] font-black text-amber-900 uppercase tracking-widest">Important</h4>
+                    </div>
+                    <ul className="text-[10px] font-bold text-amber-800 uppercase space-y-2 tracking-wide leading-relaxed">
+                        <li>• Fees are non-refundable</li>
+                        <li>• Payment deadline: {new Date(fees.paymentDeadline).toLocaleDateString()}</li>
+                        <li>• Local taxes apply</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {/* Calculator Expansion */}
+        {showCalculator && (
+            <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-8 p-6 bg-[#F8F9FA] rounded border border-neutral-grey"
+            >
+                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Adjustment Calculator</h4>
+                <div className="max-w-md">
+                    <label className="block text-[10px] font-black text-[#333333] uppercase tracking-widest mb-2">Your Potential Bid</label>
+                    <div className="relative">
+                        <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <input
+                            type="number"
+                            value={bidAmount}
+                            onChange={(e) => setBidAmount(Number(e.target.value))}
+                            className="w-full pl-12 pr-4 py-3 bg-white border border-neutral-grey rounded font-black text-[#333333] focus:ring-2 focus:ring-primary-red outline-none shadow-inner"
+                        />
+                    </div>
+                </div>
+            </motion.div>
+        )}
     </div>
   );
 };

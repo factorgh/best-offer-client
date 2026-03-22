@@ -14,6 +14,7 @@ const geistMono = {
 };
 
 import { AuthProvider } from "@/contexts/AuthContext";
+import { CookieConsent, HelpModal } from "@/components/FeedbackModals";
 
 export const metadata: Metadata = {
   title: "Best Offer Auction - Premium Salvage & Auction Vehicles",
@@ -31,7 +32,11 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <HelpModal />
+          <CookieConsent />
+        </AuthProvider>
       </body>
     </html>
   );

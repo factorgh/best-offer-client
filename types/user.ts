@@ -1,3 +1,5 @@
+import { Vehicle } from "./vehicle";
+
 export interface User {
   id: string;
   email: string;
@@ -9,6 +11,10 @@ export interface User {
   avatarUrl?: string;
   createdAt: string;
   lastLoginAt?: string;
+  // Auth view permissions
+  canViewFullVin?: boolean;
+  canViewBidHistory?: boolean;
+  watchlist?: string[]; 
 }
 
 export interface AuthState {
@@ -63,7 +69,7 @@ export interface WatchlistItem {
   id: string;
   vehicleId: string;
   addedAt: string;
-  vehicle?: Vehicle; // From vehicle.ts
+  vehicle?: Vehicle;
 }
 
 export interface Bid {
@@ -75,13 +81,16 @@ export interface Bid {
   isMaxBid: boolean;
   createdAt: string;
   user?: User;
-  auction?: Auction;
+  bidderName?: string;
 }
 
 export interface Auction {
   id: string;
   vehicleId: string;
   currentBid: number;
+  minimumBid?: number;
+  reservePrice?: number;
+  hasReserve?: boolean;
   startTime: string;
   endTime: string;
   status: 'Active' | 'Ended' | 'Cancelled';
@@ -90,4 +99,6 @@ export interface Auction {
   updatedAt: string;
   vehicle?: Vehicle;
   bids?: Bid[];
+  laneNumber?: string;
+  runNumber?: string;
 }

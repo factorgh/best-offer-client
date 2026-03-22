@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Car, Shield, Key, FileText, Eye, EyeOff } from 'lucide-react'
-import { Vehicle, User } from '@/types/vehicle'
+import { Vehicle } from '@/types/vehicle'
+import { User } from '@/types/user'
 import { formatVin, formatMileage } from '@/lib/utils'
 
 interface VehicleOverviewProps {
@@ -35,31 +36,33 @@ export default function VehicleOverview({ vehicle, user }: VehicleOverviewProps)
     }
   }
 
+  const specs = vehicle.specifications;
+
   return (
     <motion.div
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="bg-white rounded-xl shadow-lg p-6 mb-6"
+      className="bg-white rounded-xl shadow-lg p-6 mb-6 font-sans"
     >
       {/* Header with Vehicle Title */}
       <motion.div variants={itemVariants} className="mb-6">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-black text-[#333333] mb-2 uppercase tracking-tight">
               {vehicle.year} {vehicle.make} {vehicle.model}
             </h1>
-            <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-              <div className="flex items-center gap-1">
-                <Car className="w-4 h-4" />
-                <span>Stock: {vehicle.stockNumber}</span>
+            <div className="flex flex-wrap gap-4 text-xs font-bold text-gray-500 uppercase tracking-widest">
+              <div className="flex items-center gap-1.5 overflow-hidden">
+                <Car className="w-4 h-4 text-primary-red" />
+                <span>Stock: <span className="text-[#333333]">{vehicle.stockNumber}</span></span>
               </div>
-              <div className="flex items-center gap-1">
-                <FileText className="w-4 h-4" />
-                <span>Lot: {vehicle.lotNumber}</span>
+              <div className="flex items-center gap-1.5">
+                <FileText className="w-4 h-4 text-primary-red" />
+                <span>Lot: <span className="text-[#333333]">{vehicle.lotNumber}</span></span>
               </div>
-              <div className="flex items-center gap-1">
-                <Shield className="w-4 h-4" />
+              <div className="flex items-center gap-1.5">
+                <Shield className="w-4 h-4 text-primary-red" />
                 <span>{vehicle.titleType} Title</span>
               </div>
             </div>
@@ -68,16 +71,15 @@ export default function VehicleOverview({ vehicle, user }: VehicleOverviewProps)
       </motion.div>
 
       {/* Vehicle Highlights */}
-      <motion.div variants={itemVariants} className="mb-6">
+      <motion.div variants={itemVariants} className="mb-8">
         <div className="flex flex-wrap gap-2">
-          {vehicle.highlights.map((highlight) => (
+          {vehicle.highlights.map((highlight: any, idx: number) => (
             <motion.div
-              key={highlight.id}
+              key={idx}
               whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className={`px-3 py-1 rounded-full text-xs font-semibold text-white ${highlight.color}`}
+              className={`px-4 py-1.5 rounded text-[10px] font-black uppercase tracking-[0.15em] text-white ${highlight.color || 'bg-gray-400'}`}
             >
-              {highlight.type}
+              {typeof highlight === 'string' ? highlight : highlight.type}
             </motion.div>
           ))}
         </div>
@@ -87,100 +89,92 @@ export default function VehicleOverview({ vehicle, user }: VehicleOverviewProps)
       <motion.div variants={itemVariants}>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* VIN Display */}
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-[#F8F9FA] rounded border border-neutral-grey p-5 shadow-sm">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
                 VIN
               </label>
-              {user.isAuthenticated && (
-                <button
+              <button
                   onClick={() => setShowFullVin(!showFullVin)}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  className="text-gray-400 hover:text-primary-red transition-all"
                 >
-                  {showFullVin ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              )}
+                  {showFullVin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
-            <div className="font-mono text-sm font-medium text-gray-900">
-              {user.isAuthenticated ? (
-                formatVin(vehicle.vin, showFullVin)
-              ) : (
-                <span className="text-gray-400">Login to view VIN</span>
-              )}
+            <div className="font-mono text-sm font-bold text-[#333333]">
+              {showFullVin ? (vehicle.vin || vehicle.vinSnippet) : vehicle.vinSnippet}
             </div>
           </div>
 
           {/* Odometer */}
-          <div className="bg-gray-50 rounded-lg p-4">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">
+          <div className="bg-[#F8F9FA] rounded border border-neutral-grey p-5 shadow-sm">
+            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">
               Odometer
             </label>
-            <div className="text-lg font-semibold text-gray-900">
+            <div className="text-xl font-black text-[#333333]">
               {formatMileage(vehicle.odometer)}
             </div>
-            <div className="text-xs text-gray-500">{vehicle.odometerStatus}</div>
+            <div className="text-[10px] font-bold text-primary-red uppercase mt-1">Status: Actual</div>
           </div>
 
           {/* Title Type */}
-          <div className="bg-gray-50 rounded-lg p-4">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">
+          <div className="bg-[#F8F9FA] rounded border border-neutral-grey p-5 shadow-sm">
+            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">
               Title Type
             </label>
-            <div className="text-lg font-semibold text-gray-900">
+            <div className="text-xl font-black text-[#333333]">
               {vehicle.titleType}
             </div>
-            <div className="text-xs text-gray-500">{vehicle.titleState}</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase mt-1">State: {vehicle.state}</div>
           </div>
 
           {/* Keys */}
-          <div className="bg-gray-50 rounded-lg p-4">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">
+          <div className="bg-[#F8F9FA] rounded border border-neutral-grey p-5 shadow-sm">
+            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">
               Keys Available
             </label>
             <div className="flex items-center gap-2">
-              <Key className={`w-5 h-5 ${vehicle.specifications.keysAvailable ? 'text-green-600' : 'text-red-600'}`} />
-              <span className={`text-lg font-semibold ${vehicle.specifications.keysAvailable ? 'text-green-600' : 'text-red-600'}`}>
-                {vehicle.specifications.keysAvailable ? 'Yes' : 'No'}
+              <Key className={`w-5 h-5 ${vehicle.keysAvailable ? 'text-green-600' : 'text-red-600'}`} />
+              <span className={`text-xl font-black uppercase ${vehicle.keysAvailable ? 'text-green-600' : 'text-red-600'}`}>
+                {vehicle.keysAvailable ? 'Yes' : 'No'}
               </span>
             </div>
           </div>
         </div>
       </motion.div>
 
-      {/* Key Vehicle Specs Snapshot */}
-      <motion.div variants={itemVariants} className="mt-6 pt-6 border-t border-gray-200">
-        <h3 className="text-sm font-medium text-gray-900 mb-3">Quick Specs</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 text-sm">
-          <div>
-            <span className="text-gray-500">Engine:</span>
-            <span className="ml-2 font-medium">{vehicle.specifications.engine}</span>
+      {/* Quick Specs Snapshot */}
+      {specs && (
+        <motion.div variants={itemVariants} className="mt-8 pt-6 border-t border-neutral-grey">
+          <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Core Specifications</h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 text-[11px] font-bold uppercase tracking-wide">
+            <div>
+              <span className="text-gray-400 block mb-1">Engine</span>
+              <span className="text-[#333333]">{specs.engine}</span>
+            </div>
+            <div>
+              <span className="text-gray-400 block mb-1">Transmission</span>
+              <span className="text-[#333333]">{specs.transmission || 'N/A'}</span>
+            </div>
+            <div>
+              <span className="text-gray-400 block mb-1">Drive</span>
+              <span className="text-[#333333]">{specs.driveType}</span>
+            </div>
+            <div>
+              <span className="text-gray-400 block mb-1">Fuel Type</span>
+              <span className="text-[#333333]">{specs.fuelType}</span>
+            </div>
+            <div>
+              <span className="text-gray-400 block mb-1">Color</span>
+              <span className="text-[#333333]">{specs.exteriorColor}</span>
+            </div>
+            <div>
+              <span className="text-gray-400 block mb-1">Trim</span>
+              <span className="text-[#333333]">{vehicle.trim}</span>
+            </div>
           </div>
-          <div>
-            <span className="text-gray-500">Trans:</span>
-            <span className="ml-2 font-medium">{vehicle.specifications.transmission}</span>
-          </div>
-          <div>
-            <span className="text-gray-500">Drive:</span>
-            <span className="ml-2 font-medium">{vehicle.specifications.driveType}</span>
-          </div>
-          <div>
-            <span className="text-gray-500">Fuel:</span>
-            <span className="ml-2 font-medium">{vehicle.specifications.fuelType}</span>
-          </div>
-          <div>
-            <span className="text-gray-500">Ext. Color:</span>
-            <span className="ml-2 font-medium">{vehicle.specifications.exteriorColor}</span>
-          </div>
-          <div>
-            <span className="text-gray-500">Int. Color:</span>
-            <span className="ml-2 font-medium">{vehicle.specifications.interiorColor}</span>
-          </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      )}
     </motion.div>
   )
 }

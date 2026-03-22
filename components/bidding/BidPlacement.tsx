@@ -171,7 +171,7 @@ export default function BidPlacement({
             <span>Total Bids</span>
           </div>
           <p className="text-2xl font-bold text-amber-900">
-            {vehicle.auction?.bidHistory?.length || 0}
+            {vehicle.auction?.bids?.length || 0}
           </p>
         </div>
       </div>
