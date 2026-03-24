@@ -16,6 +16,8 @@ import {
   Monitor 
 } from 'lucide-react';
 import Link from 'next/link';
+console.log('HELLOW WORLD');
+
 
 const AUCTION_TYPES = [
   {
